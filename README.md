@@ -62,6 +62,7 @@ Variáveis de ambiente:
 | `ENVIRONMENT` / `APP_ENV` | Perfil de execução; qualquer valor fora da lista de desenvolvimento é tratado como produção. |
 | `DASHBOARD_AUTH_MODE` | `oidc` (padrão) ou `dev` (somente em desenvolvimento). |
 | `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`, `DASHBOARD_ROLES_CLAIM` | Validação do token e mapeamento de papéis; obrigatórios em produção. |
+| `DASHBOARD_ROLES_CLAIM_REQUIRED` | Exige que o claim de papéis venha preenchido (padrão `true`); usar `false` apenas quando o IdP não fornece grupos e a policy do Access mais `app_user` forem a autoridade. |
 | `DASHBOARD_SESSION_SECRET` | Assinatura do cookie de sessão; obrigatório em produção. |
 | `DASHBOARD_SESSION_TTL_SECONDS` | Validade da sessão BFF (padrão `900`). |
 | `PRIVACY_HASH_PEPPER` | Pseudonimização em auditoria/lápides; obrigatório em produção. |
@@ -141,7 +142,7 @@ O painel fica em `http://localhost:8000/dashboard`. Ele consome somente a API lo
 
 ### Autenticação e papéis
 
-O modo padrão valida o access token OIDC com `OIDC_ISSUER`, `OIDC_AUDIENCE` e `OIDC_JWKS_URL` (RS256). O provedor definido é Cloudflare Access. O `sub` do token precisa existir em `app_user` com `ativa = true`, e o papel da tabela precisa estar entre os papéis do claim configurado em `DASHBOARD_ROLES_CLAIM` (padrão `realm_access.roles`). `DASHBOARD_AUTH_MODE=dev` + `DASHBOARD_DEV_SUBJECT=demo-admin` funciona **somente** com `ENVIRONMENT=development|dev|local|test`: fora disso a aplicação falha na inicialização. Em produção, a configuração OIDC incompleta também encerra a subida com erro explícito.
+O modo padrão valida o access token OIDC com `OIDC_ISSUER`, `OIDC_AUDIENCE` e `OIDC_JWKS_URL` (RS256). O provedor definido é Cloudflare Access. O `sub` do token precisa existir em `app_user` com `ativa = true`, e o papel da tabela é a autoridade final. Por padrão `DASHBOARD_ROLES_CLAIM_REQUIRED=true`, o papel também precisa estar no claim `DASHBOARD_ROLES_CLAIM` (padrão `realm_access.roles`); quando o IdP não emite grupos (caso do IdP padrão Cloudflare, onde `groups` reflete apenas grupos do IdP), o deploy pode definir `DASHBOARD_ROLES_CLAIM_REQUIRED=false` e a admissão fica na policy do Access, mantendo `app_user` como autoridade. Divergência de claim, quando presente, continua sendo recusada. `DASHBOARD_AUTH_MODE=dev` + `DASHBOARD_DEV_SUBJECT=demo-admin` funciona **somente** com `ENVIRONMENT=development|dev|local|test`: fora disso a aplicação falha na inicialização. Em produção, a configuração OIDC incompleta também encerra a subida com erro explícito.
 
 O painel troca o token por uma sessão opaca em `POST /v1/auth/session`. O token não fica em Web Storage; o cookie `sitos_dashboard_session` é `HttpOnly`, `Secure` em produção, `SameSite=Strict`, com validade curta. Escritas com cookie exigem `X-CSRF-Protection: 1`. O log de inicialização registra apenas `environment` e `auth_mode`.
 

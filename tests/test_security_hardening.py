@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
 
+from app.auth import resolve_principal
+from app.errors import ApiError
 from app.middleware import StreamingPayloadLimit
 from app.notifications import dispatch_pending, webhook_failure_code
 from app.session import COOKIE_NAME, mint_session, read_session
+from app.repository import AppUserRecord
 from app.settings import Settings
 from tests.helpers import capture_payload
 
@@ -144,3 +148,68 @@ async def test_streaming_payload_limit_rejects_chunked_body_without_content_leng
 
     assert messages[0]["status"] == 413
     assert b"PAYLOAD_TOO_LARGE" in messages[1]["body"]
+
+
+def test_roles_claim_requires_explicit_opt_out(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.delenv("DASHBOARD_ROLES_CLAIM_REQUIRED", raising=False)
+    assert Settings.from_env().dashboard_roles_claim_required is True
+    monkeypatch.setenv("DASHBOARD_ROLES_CLAIM_REQUIRED", "false")
+    assert Settings.from_env().dashboard_roles_claim_required is False
+
+
+def _oidc_settings(settings, required):
+    return replace(
+        settings,
+        environment="production",
+        dashboard_auth_mode="oidc",
+        oidc_issuer="https://idp.example.invalid/cdn-cgi/access/sso/oidc/client",
+        oidc_audience="client",
+        oidc_jwks_url="https://idp.example.invalid/cdn-cgi/access/sso/oidc/client/jwks",
+        oidc_roles_claim="groups",
+        dashboard_roles_claim_required=required,
+    )
+
+
+async def test_oidc_token_without_role_claim_requires_explicit_opt_out(
+    monkeypatch, settings, repository
+):
+    from app import auth
+
+    repository.users["sso-admin"] = AppUserRecord(
+        id=uuid4(), external_subject="sso-admin", nome="Admin SSO", role="admin", ativa=True
+    )
+    monkeypatch.setattr(
+        auth,
+        "decode_oidc_claims",
+        lambda token, config: {"sub": "sso-admin", "groups": []},
+    )
+    strict = _oidc_settings(settings, True)
+    with pytest.raises(ApiError) as exc:
+        await resolve_principal(None, "Bearer token", strict, repository)
+    assert exc.value.code == "FORBIDDEN"
+
+    relaxed = _oidc_settings(settings, False)
+    principal = await resolve_principal(None, "Bearer token", relaxed, repository)
+    assert principal.subject == "sso-admin"
+    assert principal.role == "admin"
+
+
+async def test_oidc_token_with_mismatched_role_claim_is_still_rejected(
+    monkeypatch, settings, repository
+):
+    from app import auth
+
+    repository.users["sso-admin"] = AppUserRecord(
+        id=uuid4(), external_subject="sso-admin", nome="Admin SSO", role="admin", ativa=True
+    )
+    monkeypatch.setattr(
+        auth,
+        "decode_oidc_claims",
+        lambda token, config: {"sub": "sso-admin", "groups": ["conteudo"]},
+    )
+    with pytest.raises(ApiError) as exc:
+        await resolve_principal(
+            None, "Bearer token", _oidc_settings(settings, False), repository
+        )
+    assert exc.value.code == "FORBIDDEN"

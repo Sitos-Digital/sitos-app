@@ -27,6 +27,7 @@ class Settings:
     oidc_audience: str | None
     oidc_jwks_url: str | None
     oidc_roles_claim: str
+    dashboard_roles_claim_required: bool
     dashboard_dev_subject: str | None
     dashboard_session_secret: str
     dashboard_session_ttl_seconds: int
@@ -86,6 +87,7 @@ class Settings:
             oidc_audience=os.getenv("OIDC_AUDIENCE") or None,
             oidc_jwks_url=os.getenv("OIDC_JWKS_URL") or None,
             oidc_roles_claim=os.getenv("DASHBOARD_ROLES_CLAIM", "realm_access.roles"),
+            dashboard_roles_claim_required=os.getenv("DASHBOARD_ROLES_CLAIM_REQUIRED", "true").strip().lower() not in {"0", "false", "no", "off"},
             dashboard_dev_subject=os.getenv("DASHBOARD_DEV_SUBJECT") or None,
             dashboard_session_secret=session_secret or secrets.token_urlsafe(32),
             dashboard_session_ttl_seconds=int(os.getenv("DASHBOARD_SESSION_TTL_SECONDS", "900")),

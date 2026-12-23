@@ -97,6 +97,11 @@ async def resolve_principal(
         raise ApiError(403, "FORBIDDEN", "Usuário sem acesso ao dashboard.")
     if claimed_roles and user.role not in claimed_roles:
         raise ApiError(403, "FORBIDDEN", "Papel do token divergente do usuário autorizado.")
-    if not claimed_roles and settings.dashboard_auth_mode != "dev" and not session_subject:
+    if (
+        not claimed_roles
+        and settings.dashboard_roles_claim_required
+        and settings.dashboard_auth_mode != "dev"
+        and not session_subject
+    ):
         raise ApiError(403, "FORBIDDEN", "Token sem papel autorizado.")
     return Principal(subject=subject, role=user.role, user_id=user.id)
