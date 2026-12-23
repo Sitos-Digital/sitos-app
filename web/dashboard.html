@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sitos — dashboard do funil</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Sitos — dashboard do funil</h1>
+        <p>Cinco visões, sem pixel e com exportação CSV igual ao que aparece na tela.</p>
+      </div>
+      <div class="token-field">
+        <label for="token">Token OIDC (trocado por sessão HttpOnly)</label>
+        <input id="token" type="password" autocomplete="off" placeholder="Cole o access token">
+        <button id="login" type="button">Entrar</button>
+        <button id="logout" type="button">Sair</button>
+      </div>
+    </header>
+
+    <nav id="views" class="views" aria-label="Visões do dashboard"></nav>
+
+    <form id="filters" class="filters">
+      <label>De<input type="date" name="from" value="2026-12-01"></label>
+      <label>Até<input type="date" name="to" value="2026-12-14"></label>
+      <label>Campanha<input name="campaign_slug" placeholder="campanha-outubro"></label>
+      <label>Post<input name="post_shortcode" placeholder="DASH001"></label>
+      <label>Landing<input name="landing_page_slug" placeholder="autonomo"></label>
+      <label>Variante / UTM<input name="utm_content" placeholder="autonomo-a"></label>
+      <label>Segmento<input name="segmento" placeholder="autonomo"></label>
+      <label>Tipo de serviço<input name="service_type_slug" placeholder="eletricista"></label>
+      <label>Origem<select name="origem">
+        <option value="">Todas</option>
+        <option value="insights">insights</option>
+        <option value="manual">manual</option>
+        <option value="landing">landing</option>
+        <option value="api">api</option>
+        <option value="system">system</option>
+      </select></label>
+      <label>Responsável<input name="responsavel_id" placeholder="UUID"></label>
+      <label>Etapa<select name="etapa">
+        <option value="">Todas</option>
+        <option value="lead_created">lead_created</option>
+        <option value="qualificado">qualificado</option>
+        <option value="demo">demo</option>
+        <option value="proposta">proposta</option>
+        <option value="ganho">ganho</option>
+      </select></label>
+      <div class="actions">
+        <button type="submit">Aplicar filtros</button>
+        <button type="button" id="export">Exportar CSV</button>
+      </div>
+    </form>
+
+    <section id="summary" class="summary" aria-live="polite"></section>
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table id="report">
+        <thead><tr><th>Dimensões</th><th>Métrica</th><th>Valor</th><th>Numerador</th><th>Denominador</th><th>Janela</th><th>Status</th><th>Origem</th><th>Coletado em</th><th>Ação esperada</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script src="/static/dashboard.js"></script>
+  </body>
+</html>

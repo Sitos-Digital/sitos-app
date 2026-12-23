@@ -1,0 +1,81 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  max-width: 1400px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid #8886;
+  padding-bottom: 1rem;
+}
+
+h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+p { margin: 0.25rem 0; }
+
+.token-field, .filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.token-field input { min-width: 22rem; }
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #8888;
+  border-radius: 0.4rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+button[aria-current="true"] {
+  border-color: #2b7fff;
+  background: #2b7fff22;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #8886;
+  border-radius: 0.5rem;
+}
+
+.actions { display: flex; align-items: flex-end; gap: 0.5rem; }
+input, select { font: inherit; padding: 0.4rem; border: 1px solid #8888; border-radius: 0.3rem; }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.status { min-height: 1.5rem; color: #b6412f; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border: 1px solid #8886; padding: 0.5rem; text-align: left; vertical-align: top; }
+th { background: #8882; }
+tbody tr:nth-child(even) { background: #8881; }

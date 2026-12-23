@@ -1,0 +1,24 @@
+name: sca
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install audit tool
+        run: python -m pip install --upgrade pip pip-audit
+      - name: Audit locked dependencies
+        run: pip-audit -r requirements.lock.txt
+      - name: Install from hashes
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes -r requirements.lock.txt
+      - name: Tests
+        run: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <title>Sitos — ordens de serviço e manutenção</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#formulario">Ir para o formulário</a>
+
+  <header class="site-header">
+    <span class="wordmark">Sitos</span>
+    <span class="header-note">Ordens de serviço e manutenção</span>
+  </header>
+
+  <main>
+    <div id="config-erro" class="config-erro" role="alert" hidden>
+      <p>Não foi possível carregar a configuração da página.</p>
+      <button type="button" id="config-retry">Tentar novamente</button>
+    </div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow" data-copy="eyebrow">Carregando…</p>
+      <h1 id="hero-title" data-copy="headline">Carregando…</h1>
+      <p class="support" data-copy="support">Carregando…</p>
+      <p class="pain" data-copy="pain"></p>
+      <ul class="benefits">
+        <li>Ordens presenciais organizadas em um só lugar, sem WhatsApp espalhado.</li>
+        <li>O cliente recebe o lembrete automaticamente <span data-token="r">conforme configuração</span> antes da próxima manutenção.</li>
+        <li>A próxima manutenção é calculada pelo intervalo <span data-token="x">definido pelo profissional</span> do tipo de serviço.</li>
+      </ul>
+      <a class="cta" href="#formulario" data-copy="cta">Ver demonstração do fluxo</a>
+    </section>
+
+    <section class="evidence" id="demonstracao" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Demonstração do roteamento e do lembrete</h2>
+      <ol class="steps">
+        <li><strong>Ordem registrada.</strong> <span data-copy="evidence_example"></span></li>
+        <li><strong>Roteamento definido.</strong> Responsável, tipo de serviço e agenda alinhados à ordem.</li>
+        <li><strong>Próxima manutenção calculada.</strong> Data prevista com o intervalo <span data-token="x">definido pelo profissional</span>.</li>
+        <li><strong>Lembrete enviado.</strong> Disparo automático ao cliente <span data-token="r">conforme configuração</span> antes da data prevista.</li>
+      </ol>
+      <p class="evidence-note">A evidência real entra aqui quando o fluxo estiver disponível. Este protótipo não exibe números, capturas ou depoimentos inventados.</p>
+    </section>
+
+    <section class="capture" id="formulario" aria-labelledby="form-title">
+      <h2 id="form-title">Vamos aplicar o fluxo ao seu contexto</h2>
+      <p>Receba a planilha de organização de gastos e veja como o fluxo se aplica ao seu tipo de serviço.</p>
+
+      <form class="lead-form" novalidate aria-live="polite">
+        <div class="form-alert" data-form-alert role="alert" tabindex="-1" hidden>
+          <strong>Revise os campos destacados.</strong>
+          <ul data-error-list></ul>
+        </div>
+
+        <div class="field" data-field-wrap="nome">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" autocomplete="name" aria-describedby="nome-erro">
+          <p class="field-error" id="nome-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="field" data-field-wrap="contato">
+          <label for="contato">E-mail ou WhatsApp</label>
+          <input id="contato" name="contato" type="text" autocomplete="off" aria-describedby="contato-ajuda contato-erro">
+          <p class="field-help" id="contato-ajuda">Um canal de contato é suficiente.</p>
+          <p class="field-error" id="contato-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="field" data-field-wrap="empresa">
+          <label for="empresa">Empresa ou nome profissional <span class="optional">(opcional)</span></label>
+          <input id="empresa" name="empresa" type="text" autocomplete="organization" aria-describedby="empresa-erro">
+          <p class="field-error" id="empresa-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="field" data-field-wrap="segmento">
+          <label for="segmento">Segmento</label>
+          <select id="segmento" name="segmento" aria-describedby="segmento-erro"></select>
+          <p class="field-error" id="segmento-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="field" data-field-wrap="servico">
+          <label for="servico">Tipo de serviço</label>
+          <select id="servico" name="servico" aria-describedby="servico-erro">
+            <option value="">Selecione</option>
+          </select>
+          <p class="field-error" id="servico-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="field" data-field-wrap="porte">
+          <label for="porte">Porte da equipe</label>
+          <select id="porte" name="porte" aria-describedby="porte-erro">
+            <option value="">Selecione</option>
+          </select>
+          <p class="field-error" id="porte-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="consent" data-field-wrap="consentimento">
+          <input id="consentimento" name="consentimento" type="checkbox" aria-describedby="consentimento-texto consentimento-link consentimento-erro">
+          <label id="consentimento-texto" for="consentimento" data-copy="consent_text"></label>
+          <a id="consentimento-link" href="/privacidade" data-copy="privacy_link" target="_blank" rel="noopener">Política de privacidade</a>
+          <p class="field-error" id="consentimento-erro" role="alert" hidden></p>
+        </div>
+
+        <div class="consent consent-optional">
+          <input id="contato-comercial" name="contato-comercial" type="checkbox">
+          <label for="contato-comercial">Desejo receber contato comercial da Sitos.</label>
+        </div>
+
+        <button class="submit" type="submit" data-submit disabled>Enviar e ver demonstração</button>
+        <p class="form-status" data-form-status role="status"></p>
+        <div data-outcome-panel></div>
+      </form>
+    </section>
+
+    <section class="privacy" id="privacidade-detalhes" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacidade</h2>
+      <p>Usamos seus dados apenas para responder à consulta, enviar a planilha e qualificar o interesse. Você pode solicitar acesso, correção, eliminação, portabilidade ou revogação conforme a política de privacidade.</p>
+      <p><a href="/privacidade" data-copy="privacy_link">Ler política de privacidade</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">Sitos · protótipo de landing com captura real</footer>
+</body>
+</html>

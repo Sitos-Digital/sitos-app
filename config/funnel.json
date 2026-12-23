@@ -1,0 +1,224 @@
+{
+  "settings": {
+    "BUSINESS_TZ": {
+      "value": "America/Sao_Paulo",
+      "escopo": "operacao",
+      "descricao": "Fuso usado para exibicao e horario comercial."
+    },
+    "BUSINESS_HOURS": {
+      "value": "SEG-SEX 09:00-18:00",
+      "escopo": "operacao",
+      "descricao": "Janela para resposta comercial e envio de notificacoes."
+    },
+    "DEFAULT_REMINDER_LEAD_DAYS": {
+      "value": 5,
+      "escopo": "manutencao",
+      "descricao": "Antecedencia padrao R, em dias, configuravel por profissional e servico."
+    },
+    "MAINTENANCE_INTERVAL_DAYS": {
+      "value": {
+        "eletricista": null,
+        "piscineiro": null,
+        "chaveiro": null,
+        "encanador": null,
+        "cortador_de_grama": null
+      },
+      "escopo": "manutencao",
+      "descricao": "Intervalo X por tipo de servico; null significa sem valor definido."
+    },
+    "REMINDER_LEAD_DAYS": {
+      "value": {
+        "eletricista": 5,
+        "piscineiro": 5,
+        "chaveiro": 5,
+        "encanador": 5,
+        "cortador_de_grama": 5
+      },
+      "escopo": "manutencao",
+      "descricao": "Antecedencia R por tipo de servico; configuravel sem mudanca de esquema."
+    },
+    "ALLOWED_UTM_MEDIUM": {
+      "value": [
+        "organic"
+      ],
+      "escopo": "atribuicao",
+      "descricao": "Unico meio permitido no MVP; paid permanece fora."
+    },
+    "ALLOWED_UTM_PARAMS": {
+      "value": [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_content"
+      ],
+      "escopo": "atribuicao",
+      "descricao": "Lista permitida de parametros de URL lidos pela landing."
+    },
+    "ACTIVE_SEGMENTS": {
+      "value": [
+        "autonomo"
+      ],
+      "escopo": "captura",
+      "descricao": "Segmentos ativos para captura."
+    },
+    "SERVICE_TYPES": {
+      "value": [
+        "eletricista",
+        "piscineiro",
+        "chaveiro",
+        "encanador",
+        "cortador_de_grama"
+      ],
+      "escopo": "captura",
+      "descricao": "Catalogo ativo de tipos de servico."
+    },
+    "TEAM_SIZE_RANGES": {
+      "value": [
+        {
+          "value": 1,
+          "label": "So profissional"
+        },
+        {
+          "value": 2,
+          "label": "2 a 3"
+        },
+        {
+          "value": 4,
+          "label": "4 a 10"
+        },
+        {
+          "value": 11,
+          "label": "11 ou mais"
+        }
+      ],
+      "escopo": "captura",
+      "descricao": "Faixas de exibicao do porte da equipe; o valor enviado e o inteiro minimo."
+    },
+    "BENEFIT_SLUG": {
+      "value": "planilha-gastos",
+      "escopo": "captura",
+      "descricao": "Beneficio imediato entregue na confirmacao."
+    },
+    "CAPTURE_KEY_TTL_HOURS": {
+      "value": 24,
+      "escopo": "captura",
+      "descricao": "Expiracao da chave de idempotencia."
+    },
+    "CLOCK_SKEW_MINUTES": {
+      "value": 5,
+      "escopo": "captura",
+      "descricao": "Tolerancia maxima para occurred_at no futuro."
+    },
+    "MAX_PAYLOAD_BYTES": {
+      "value": 16384,
+      "escopo": "captura",
+      "descricao": "Tamanho maximo do corpo das APIs publicas."
+    },
+    "RATE_LIMIT_PER_MINUTE": {
+      "value": 60,
+      "escopo": "captura",
+      "descricao": "Limite por IP nas APIs publicas."
+    },
+    "BUSINESS_TZ": {
+      "value": "America/Sao_Paulo",
+      "escopo": "dashboard",
+      "descricao": "Fuso usado para recortar datas no dashboard; eventos permanecem em UTC."
+    },
+    "FUNNEL_CONVERSION_WINDOW_DAYS": {
+      "value": 14,
+      "escopo": "dashboard",
+      "descricao": "Janela maxima, em dias, entre evento de entrada e conversao nas coortes."
+    },
+    "MIN_DENOMINATOR": {
+      "value": 30,
+      "escopo": "dashboard",
+      "descricao": "Abaixo deste denominador a taxa aparece como inconclusiva."
+    },
+    "ALLOWED_UTM_SOURCE": {
+      "value": [
+        "instagram"
+      ],
+      "escopo": "atribuicao",
+      "descricao": "Unica origem permitida na URL no MVP."
+    },
+    "LANDING_CONTENT": {
+      "value": {
+        "autonomo": {
+          "eyebrow": "Para quem atende sozinho",
+          "support": "Uma agenda unica para quem atende sozinho: ordem, deslocamento e retorno sem depurar planilhas ou memorizar datas.",
+          "pain": "Agenda, deslocamento e retorno dependentes da memoria.",
+          "evidence_example": "Uma ordem aberta para um cliente atendido por voce.",
+          "third_benefit": "servico individual"
+        }
+      },
+      "escopo": "landing",
+      "descricao": "Textos complementares das landing pages ativas."
+    }
+  },
+  "landing_pages": [
+    {
+      "slug": "autonomo",
+      "variante": "autonomo",
+      "headline": "Organize suas ordens e lembre seus clientes sem aumentar sua equipe.",
+      "cta": "Ver demonstracao do fluxo",
+      "eyebrow": "Para quem atende sozinho",
+      "support": "Uma agenda unica para quem atende sozinho: ordem, deslocamento e retorno sem depurar planilhas ou memorizar datas.",
+      "pain": "Agenda, deslocamento e retorno dependentes da memoria.",
+      "evidence_example": "Uma ordem aberta para um cliente atendido por voce.",
+      "third_benefit": "servico individual",
+      "ativa": true
+    }
+  ],
+  "service_types": [
+    {
+      "slug": "eletricista",
+      "label": "Eletrica",
+      "ativa": true
+    },
+    {
+      "slug": "piscineiro",
+      "label": "Piscina",
+      "ativa": true
+    },
+    {
+      "slug": "chaveiro",
+      "label": "Chaveiro",
+      "ativa": true
+    },
+    {
+      "slug": "encanador",
+      "label": "Hidraulica",
+      "ativa": true
+    },
+    {
+      "slug": "cortador_de_grama",
+      "label": "Grama",
+      "ativa": true
+    }
+  ],
+  "consent": {
+    "versao": "2026-12-22.v1",
+    "texto": "Concordo que a Sitos trate meus dados de contato e as respostas deste formulario para responder minha consulta, enviar a planilha de organizacao de gastos e qualificar meu interesse. Posso solicitar acesso, correcao, eliminacao, portabilidade ou revogacao a qualquer momento, conforme a politica de privacidade.",
+    "finalidades_obrigatorias": [
+      "atendimento",
+      "material_gastos"
+    ],
+    "finalidades_opcionais": [
+      "contato_comercial"
+    ],
+    "url_politica": "https://sitos.digital/privacidade"
+  },
+  "benefit": {
+    "slug": "planilha-gastos",
+    "titulo": "Planilha de organizacao de gastos",
+    "url": "/beneficios/planilha-gastos-v1.csv",
+    "versao": "1",
+    "ativa": true
+  },
+  "commercial": {
+    "external_subject": "comercial-sitos",
+    "nome": "Responsavel comercial",
+    "email": null,
+    "canal": "webhook"
+  }
+}
