@@ -1,0 +1,169 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  biome:
+    name: biome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rodar Biome nos arquivos alterados
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+            SINCE="origin/${{ github.base_ref }}"
+          else
+            SINCE="${{ github.event.before }}"
+            if [ -z "$SINCE" ] || [ "$SINCE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$SINCE^{commit}" 2>/dev/null; then
+              if git rev-parse --verify -q HEAD~1 >/dev/null; then
+                SINCE="HEAD~1"
+              else
+                echo "Sem commit anterior para comparar; pulando Biome."
+                exit 0
+              fi
+            fi
+          fi
+          npx --yes @biomejs/biome@2.6.12 ci --changed --since="$SINCE" --no-errors-on-unmatched
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Calcular intervalo de commits
+        id: range
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+            echo "base=origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT"
+            echo "range=origin/${{ github.base_ref }}..HEAD" >> "$GITHUB_OUTPUT"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
+              echo "range=$BEFORE..${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            elif git rev-parse --verify -q HEAD~1 >/dev/null; then
+              echo "base=HEAD~1" >> "$GITHUB_OUTPUT"
+              echo "range=HEAD~1..HEAD" >> "$GITHUB_OUTPUT"
+            else
+              echo "base=" >> "$GITHUB_OUTPUT"
+              echo "range=" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Instalar gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C /tmp gitleaks
+          sudo install /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Scan de secrets com gitleaks
+        shell: bash
+        env:
+          RANGE: ${{ steps.range.outputs.range }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RANGE" ]; then
+            echo "Sem intervalo de commits; pulando scan de secrets."
+            exit 0
+          fi
+          gitleaks git . --log-opts="$RANGE" --redact --no-banner
+      - name: Auditar dependências alteradas
+        shell: bash
+        env:
+          BASE: ${{ steps.range.outputs.base }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE" ]; then
+            echo "Sem base para diff; pulando auditoria de dependências."
+            exit 0
+          fi
+          git diff --name-only --diff-filter=ACMR "$BASE" HEAD > /tmp/changed.txt
+          audit_npm=0
+          audit_py=0
+          while IFS= read -r f; do
+            case "$f" in
+              package-lock.json|*/package-lock.json)
+                dir=$(dirname "$f")
+                echo "npm audit em $dir"
+                (cd "$dir" && npm audit --audit-level=high --omit=dev)
+                audit_npm=1
+                ;;
+              requirements.lock.txt|*/requirements.lock.txt|requirements.txt|*/requirements.txt)
+                if [ -f "$f" ]; then
+                  echo "pip-audit em $f"
+                  python -m pip install --quiet pip-audit
+                  pip-audit -r "$f"
+                  audit_py=1
+                fi
+                ;;
+            esac
+          done < /tmp/changed.txt
+          if [ "$audit_npm" = 0 ] && [ "$audit_py" = 0 ]; then
+            echo "Nenhum lockfile de dependências alterado."
+          fi
+
+  netlify-preview:
+    name: netlify-preview
+    if: github.event_name == 'pull_request' && vars.NETLIFY_PREVIEW == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar dependências do projeto
+        if: github.event.repository.name == 'vektor-faro'
+        run: npm ci --no-audit --no-fund
+      - name: Deploy de preview no Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm install -g netlify-cli@27.33.0
+          ALIAS="deploy-preview-${{ github.event.number }}"
+          case "${{ github.event.repository.name }}" in
+            sitos-static)
+              netlify deploy --no-build --dir=. --alias="$ALIAS" --message="PR #${{ github.event.number }}" --json > /tmp/netlify.json ;;
+            lp-sitos)
+              netlify deploy --no-build --dir=public --alias="$ALIAS" --message="PR #${{ github.event.number }}" --json > /tmp/netlify.json ;;
+            sitos-app)
+              netlify deploy --no-build --dir=web --alias="$ALIAS" --message="PR #${{ github.event.number }}" --json > /tmp/netlify.json ;;
+            vektor-faro)
+              netlify deploy --alias="$ALIAS" --context=deploy-preview --message="PR #${{ github.event.number }}" --json > /tmp/netlify.json ;;
+            *)
+              echo "Repositório sem preview Netlify configurado."
+              exit 0
+              ;;
+          esac
+          URL=$(jq -r '.deploy_url' /tmp/netlify.json)
+          echo "Preview Netlify: $URL"
+          echo "### Preview Netlify" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "${{ github.event.number }}" --body "Preview Netlify: $URL" || echo "Aviso: não foi possível comentar o preview no PR."
